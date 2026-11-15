@@ -1,11 +1,11 @@
 {
-  "version": "1.8.0",
-  "url": "https://github.com/qwert2813434-ctrl/STB/raw/main/release/STB_1.8.0_aarch64.dmg",
-  "urlWin": "https://github.com/qwert2813434-ctrl/STB/raw/main/release/STB_1.8.0_x64-setup.exe",
-  "notes": "新增「工作人員」章：通告單那份名單可以獨立成一頁給客戶看，不印電話、職務自動帶英日對照，可匯出 credits.json 給片尾名單；每個人有「通告」開關，沒開的不會出現在通告單上。新增畫幅 4:3（紀錄片、資料帶、要裁 IG 方形的案子都合用，STB Camera 同步支援）。預設 LOGO 改成自己在「關於」設定一次。修正 3:2／4:3 匯出 PPTX 時分鏡描述會壓到下一排",
+  "version": "1.9.0",
+  "url": "https://github.com/qwert2813434-ctrl/STB/raw/main/release/STB_1.9.0_aarch64.dmg",
+  "urlWin": "https://github.com/qwert2813434-ctrl/STB/raw/main/release/STB_1.9.0_x64-setup.exe",
+  "notes": "場勘支援影片：STB Camera 1.3 拍的運鏡影片匯入後一起進案子，場勘模式在卡片上點 ▶ 直接播，右下角小圖是 OUT 點。同一顆 cut 可以有 A／B cam 與備案，簡報把 B cam 放在下排小圖，備案不進簡報。匯出給 STB Camera 會帶著影片、備案與機位。修正 Windows 升級提示連結與輸入時誤觸快捷鍵",
   "notesI18n": {
-    "zh": "新增「工作人員」章：通告單那份名單可以獨立成一頁給客戶看，不印電話、職務自動帶英日對照，可匯出 credits.json 給片尾名單；每個人有「通告」開關，沒開的不會出現在通告單上。新增畫幅 4:3（紀錄片、資料帶、要裁 IG 方形的案子都合用，STB Camera 同步支援）。預設 LOGO 改成自己在「關於」設定一次。修正 3:2／4:3 匯出 PPTX 時分鏡描述會壓到下一排",
-    "en": "New CONTACTS chapter: the call-sheet crew list can stand as its own page for the client — no phone numbers, English/Japanese role names alongside, and an export to credits.json for end credits. Each person has a Call toggle, and anyone with it off stays off the call sheet. New 4:3 aspect for documentaries, archive footage and anything you crop to square for social (STB Camera supports it too). The default cover logo is now yours to set once under About. Fixed: shot descriptions could overlap the row below when exporting 3:2 and 4:3 projects to PPTX",
-    "ja": "「スタッフリスト」章を新設：香盤表のスタッフ一覧を、クライアント向けの独立したページにできます。電話番号は載せず、役職名に英語・日本語を併記。エンドクレジット用に credits.json も書き出せます。各人の「香盤」トグルをオフにすれば香盤表には出ません。画角 4:3 を追加（ドキュメンタリー、アーカイブ映像、SNS用に正方形へ切り出す案件に。STB Camera も対応）。表紙のデフォルトロゴは「概要」で一度設定すれば新規案件に使われます。3:2 と 4:3 の案件で PPTX 書き出し時にカットの説明文が下の段に重なる問題を修正"
+    "zh": "場勘支援影片：STB Camera 1.3 拍的運鏡影片匯入後一起進案子，場勘模式在卡片上點 ▶ 直接播，右下角小圖是 OUT 點。同一顆 cut 可以有 A／B cam 與備案，簡報把 B cam 放在下排小圖，備案不進簡報。匯出給 STB Camera 會帶著影片、備案與機位。修正 Windows 升級提示連結與輸入時誤觸快捷鍵",
+    "en": "Scout videos: camera-move clips shot in STB Camera 1.3 come into the project on import, and in Scout view you tap ▶ to play them on the card, with the OUT point shown at the lower right. One cut can hold an A/B camera and backup takes; presentations show the B camera in a lower row and leave backup takes out. Exporting for STB Camera carries videos, backup takes and camera positions. Fixed the Windows update link and shortcuts firing while typing",
+    "ja": "ロケハン動画に対応：STB Camera 1.3 で撮ったカメラワーク動画は取り込むと案件に入り、ロケハン表示ではカード上の ▶ で再生、右下に OUT 点を表示します。1つのカットに A／B カメラと予備案を持て、プレゼンでは B カメラを下段に表示し予備案は入りません。STB Camera 向けの書き出しに動画・予備案・カメラ位置も含まれます。Windows の更新リンクと入力中のショートカット誤作動を修正"
   }
 }
