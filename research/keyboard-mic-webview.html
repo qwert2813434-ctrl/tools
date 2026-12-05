@@ -37,7 +37,7 @@ article ol li { margin:6px 0; }
   <ul>
     <li>iOS 不准鍵盤自己開麥克風。但鍵盤裡可以放一個網頁視窗（<code>WKWebView</code>），由網頁去要麥克風，就收得到聲音。</li>
     <li>主 App 完全關掉也能錄，畫面上沒有畫中畫。</li>
-    <li>代價是每次按下要等約 0.6 秒才開始錄，而且錄音跟著鍵盤走，離開那個 App 就中斷。</li>
+    <li>代價是按下要等一下才開始錄（我量到的第一次是約 0.6 秒，第二次以後還沒量），而且錄音跟著鍵盤走，離開那個 App 就中斷。</li>
     <li>這不是蘋果給的功能，比較像一條沒被擋到的縫。哪一版 iOS 補起來，我不知道。</li>
   </ul>
 
@@ -48,7 +48,7 @@ article ol li { margin:6px 0; }
 
   <h2>發現</h2>
   <p>鍵盤直接用系統的錄音介面開麥克風，會被擋。但在同一顆鍵盤裡放一個看不見的 <code>WKWebView</code>，讓網頁呼叫 <code>getUserMedia</code>，就拿得到麥克風。</p>
-  <p>我的推測是：網頁錄音時，實際在錄的是系統裡專門跑網頁的另一個程序，不是鍵盤這個程序；系統擋的是鍵盤，沒擋到那一邊。這是從測試結果推出來的，蘋果沒有文件這樣寫。</p>
+  <p>我的推測是：網頁錄音時，實際在錄的是 WebKit 負責影音的另一個系統程序（GPU 程序），不是鍵盤這個程序；系統擋的是鍵盤，沒擋到那一邊。這是從測試結果推出來的，蘋果沒有文件這樣寫。</p>
 
   <h2>怎麼驗的</h2>
   <p>我沒有直接改正式的鍵盤，先做了一個獨立的小測試 App。測試鍵盤上只有兩顆鍵，當對照：</p>
@@ -65,7 +65,7 @@ article ol li { margin:6px 0; }
     <li>在別的 App（LINE）的聊天室裡。</li>
     <li>把測試 App 的主程序整個結束，只剩鍵盤在跑，再到 LINE 裡按一次。</li>
   </ol>
-  <p>錄音時右上角的橘點會亮，停止後熄掉。</p>
+  <p>錄音時右上角的橘點有亮。停止後有沒有馬上熄，我還沒確認。</p>
 
   <h2>數字</h2>
   <p>iPad Pro 11 吋（M4）、iPadOS 27.2.1，在 LINE 裡量一次的結果：</p>
@@ -76,7 +76,7 @@ article ol li { margin:6px 0; }
       <tr><td>按下到第一筆聲音資料</td><td class="num">803 毫秒</td></tr>
       <tr><td>錄 26.9 秒的檔案（預設位元率）</td><td>613.6 KB，<code>audio/mp4</code>（AAC）</td></tr>
       <tr><td>聲音交回鍵盤原生端</td><td>可解碼，長度 26.9 秒；打包 248 毫秒</td></tr>
-      <tr><td>鍵盤自己用掉的記憶體</td><td>14 MB，離系統上限還有 276 MB</td></tr>
+      <tr><td>鍵盤程序用掉的記憶體（不含 WebKit 的程序）</td><td>14 MB，離系統上限還有 276 MB</td></tr>
     </tbody>
   </table></div>
   <p class="muted">只量了一次、一台機器。iPhone 還沒量。</p>
@@ -109,6 +109,7 @@ func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSe
   <div class="prompt"><div class="ph"><span>網頁端 <small>JavaScript</small></span><button class="copy">複製</button></div><pre class="codeblock">let rec, chunks = [], stream;
 
 async function start() {
+  chunks = [];
   stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
   rec.ondataavailable = e =&gt; { if (e.data.size) chunks.push(e.data); };
@@ -128,12 +129,13 @@ function stop() {
   rec.stop();
 }</pre></div>
 
+  <p>上面是最小示範，兩件事要自己補：等網頁載入完成再呼叫 <code>start()</code>（鍵盤剛出現就按會太早）；<code>start()</code> 還沒拿到麥克風前不要呼叫 <code>stop()</code>。</p>
   <p>從原生端呼叫時寫 <code>evaluateJavaScript("void start()")</code>。<code>start()</code> 會回傳 Promise，不加 <code>void</code> 會收到「傳回不支援類型的結果」的錯誤，那是誤報，不是真的失敗。</p>
   <p>位元率設 32 kbps 是語音夠用的大小；上面數字表裡的 613.6 KB 是沒設位元率時量的。</p>
 
   <h2>代價</h2>
   <ul>
-    <li><b>按下要等約 0.6 秒。</b>我的做法是按下先轉圈，麥克風真的開了才震一下、出現錄音畫面，免得第一個字被吃掉。不要為了省這 0.6 秒讓麥克風一直開著，橘點會常亮。</li>
+    <li><b>按下要等一下（第一次量到約 0.6 秒）。</b>我的做法是按下先轉圈，麥克風真的開了才震一下、出現錄音畫面，免得第一個字被吃掉。不要為了省這 0.6 秒讓麥克風一直開著，橘點會常亮。</li>
     <li><b>錄音跟著鍵盤走。</b>錄到一半鍵盤被收起，或切到別的 App，那段就沒了。主 App 在背景錄的做法沒有這個問題。</li>
     <li><b>鍵盤要自己轉文字。</b>主 App 沒活著，所以上傳、轉文字、清稿都要在鍵盤裡做，鍵盤要開完整取用才能連網。</li>
     <li><b>網頁錄音預設會做降噪和自動調音量。</b>對辨識率是變好還是變差，我還沒量。</li>
@@ -143,7 +145,7 @@ function stop() {
   <ul>
     <li><b>iOS 更新可能把這條路補起來，不會通知。</b>所以我沒有拆掉畫中畫那條路。</li>
     <li><b>上架審核過不過，我不知道。</b>這個做法跟「鍵盤不能用麥克風」的規定方向相反。我目前只有自己用。</li>
-    <li><b>鍵盤真的能錄音了。</b>不過只有按下才錄，錄音時系統的橘點一定會亮。</li>
+    <li><b>鍵盤真的能錄音了。</b>不過只有按下才錄，我測的時候橘點有亮。完整取用的鍵盤本來就能把你打的字送出去，這條路多了聲音，所以只裝你信得過的鍵盤。</li>
   </ul>
 
   <h2>我現在怎麼用</h2>
@@ -160,10 +162,15 @@ function stop() {
   <h2>還沒驗的</h2>
   <ul>
     <li>iPhone 上的數字。</li>
+    <li>第二次以後按下的延遲。</li>
+    <li>停止後橘點有沒有馬上熄；錄音中控制中心顯示是誰在用麥克風。</li>
     <li>正在放音樂時按下，音樂會不會被停掉。</li>
     <li>藍牙耳機、來電中。</li>
     <li>最長能錄多久。我設的上限是 5 分鐘，沒有實際錄滿過。</li>
   </ul>
+
+  <h2>相關閱讀</h2>
+  <p><a href="voice-input-typeless.html">R-09 用說的跟 AI 工作：Typeless 真的強，自己蓋的差在清稿</a>——這套語音輸入在 Mac 上的做法，以及轉文字、清稿的速度實測。</p>
 
   <section id="agent">
   <h2>給 AI Agent：照這段做</h2>
@@ -191,7 +198,7 @@ function stop() {
   <ul>
     <li>對照鍵：原生收音失敗（作者看到錯誤碼 2003329396，<code>'what'</code>），網頁收音成功。</li>
     <li>三關都過：測試 App 自己的輸入框、別的 App 的聊天室、把主程序整個結束後再到別的 App 按一次。</li>
-    <li>錄音時右上角橘點亮，停止後熄掉；交回原生端的聲音可解碼、長度對得上。</li>
+    <li>錄音時右上角橘點亮；交回原生端的聲音可解碼、長度對得上。</li>
     <li>記下「按下到麥克風打開」「按下到第一筆聲音資料」的毫秒數，跟頁面數字（作者當次 592／803 毫秒）對照。</li>
   </ul>
   <p><b>常見失敗與下一步</b></p>
@@ -215,6 +222,7 @@ function stop() {
     更新紀錄
     <ul>
       <li>2026.12.06 首次發布。</li>
+      <li>2026.12.06 同日修正：橘點、延遲的說法改成只寫量到的；程式碼補 <code>chunks = [];</code>；加相關閱讀。</li>
     </ul>
   </div>
   <a class="back" href="../#research">← 回到研究列表</a>
